@@ -312,7 +312,7 @@ function render(){
   // ambient shadows gathering in the ribbons
   for (const a of ambient){
     const y=currentCenterY(a.kind,a.x,s.spot)+Math.sin(s.t*1.4+a.ph)*12;
-    paintFish(ctx,a.sp,a.x,y,a.len,0,{flip:a.dir<0,wag:Math.sin(s.t*3+a.ph)*0.7,alpha:s.mode==='fight'?0.32:0.5});
+    paintFish(ctx,a.sp,a.x,y,a.len,0,{flip:a.dir<0,wag:Math.sin(s.t*3+a.ph)*0.7,alpha:s.mode==='fight'||s.mode==='showcase'?0.3:0.48});
   }
   paintNearMangroves(ctx,pal,s.t);
   paintSurface(ctx,pal,s.t);
@@ -437,40 +437,42 @@ function showcaseLog(){
   const mk=(spId,kg,price,stars)=>{ const sp=speciesById(spId);
     return { name:sp.name, spId, kg, price, stars, legendary:!!sp.legendary, spotName:'Golden Bend', time:'17:12' }; };
   s.log=[mk('bluecurrent',1.8,205,3), mk('violetfan',1.4,238,4), mk('sunflare',3.4,420,4)];
-  s.basket=[s.log[2]]; s.earnedToday=405; s.caughtToday=14; s.kgToday=18.6;
-  s.coins=825; s.bestToday=s.log[2]; s.lastCatch=s.log[2];
+  // Log prices sum to 863 (205+238+420). The 420 sunflare is still in the
+  // basket, so banked earnings are 863-420=443 and worthTotal reads 863.
+  s.basket=[s.log[2]]; s.earnedToday=443; s.caughtToday=14; s.kgToday=18.6;
+  s.coins=863; s.bestToday=s.log[2]; s.lastCatch=s.log[2];
 }
 function setupShot(){
   s.t=12.7;
+  // One consistent showcase moment across all four screenshots:
+  // Day 3, 17:21, 14 caught, same log and today's worth (863).
+  s.day=3; s.hour=17.35;
   if (shot==='cover'){
-    s.day=3; s.hour=17.35; s.spot='golden'; s.depth=2; s.mode='showcase';
+    s.spot='golden'; s.depth=2; s.mode='showcase';
     showcaseLog(); seedAmbient();
     s.showcase=(rod)=>{
       const sp=speciesById('sunflare');
-      paintSplash(ctx,1036,SURFACE_Y,1.65,s.t,97);
-      const mouth=paintFish(ctx,sp,852,252,478,0.44,{flip:true,wag:0.55,glow:true});
+      // golden carp leaping clear of the water, head to the taut line, splash below tail
+      paintSplash(ctx,986,SURFACE_Y+6,1.2,s.t,97);
+      const mouth=paintFish(ctx,sp,908,318,452,0.62,{flip:true,wag:0.55,glow:true});
       paintLine(ctx,rod.tipX,rod.tipY,mouth.mouthX,mouth.mouthY,0.88,s.t);
-      paintSplash(ctx,1064,SURFACE_Y,0.8,s.t,61);
+      paintSplash(ctx,1012,SURFACE_Y+10,0.6,s.t,61);
     };
   } else if (shot==='current'){
-    s.day=3; s.hour=8.3; s.spot='junction'; s.depth=2; s.mode='charging'; s.power=0.62;
-    showcaseLog(); s.caughtToday=6; s.kgToday=7.9; s.earnedToday=310; s.basket=[]; s.coins=460;
-    const mkLog=(spId,kg,price,stars)=>{ const sp=speciesById(spId);
-      return { name:sp.name, spId, kg, price, stars, legendary:false, spotName:'Current Junction', time:'08:02' }; };
-    s.log=[mkLog('glassfin',0.6,48,3), mkLog('emberfin',1.1,112,3), mkLog('bluecurrent',1.3,150,4)];
-    s.bestToday=s.log[2]; s.lastCatch=s.log[2];
+    s.spot='junction'; s.depth=2; s.mode='charging'; s.power=0.62;
+    showcaseLog();
     s.banner=['READ THE CURRENT','cyan = fast predators · gold = rich swirl · green = calm feeders',120];
     seedAmbient();
   } else if (shot==='fight'){
-    s.day=3; s.hour=16.45; s.spot='junction'; s.depth=3; s.mode='fight';
-    showcaseLog(); s.caughtToday=9; s.kgToday=11.4;
+    s.spot='junction'; s.depth=3; s.mode='fight';
+    showcaseLog();
     s.hooked={ sp:speciesById('hollowfang'), kg:4.6 };
     s.fight=newFight(s.hooked.sp,4.6);
     s.fight.pattern='LEFT_DASH'; s.fight.tension=64; s.fight.stamina=32; s.fight.progress=58;
     s.fightFish={ x:688, y:478, angle:0 };
     seedAmbient();
   } else if (shot==='trade'){
-    s.day=3; s.hour=17.5; s.spot='golden'; s.depth=2; s.mode='shop';
+    s.spot='golden'; s.depth=2; s.mode='shop';
     showcaseLog(); seedAmbient();
     s.showcase=(rod)=>{
       const sp=speciesById('sunflare');

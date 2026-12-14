@@ -5,11 +5,12 @@
 
 function bodyPath(ctx, L, H){
   ctx.beginPath();
-  ctx.moveTo(L*0.5, 0);                                            // nose
-  ctx.bezierCurveTo(L*0.34,-H*0.52, L*0.02,-H*0.58, -L*0.3,-H*0.34); // back
-  ctx.bezierCurveTo(-L*0.42,-H*0.2, -L*0.44,-H*0.08, -L*0.44,0);     // tail peduncle
-  ctx.bezierCurveTo(-L*0.44,H*0.1, -L*0.4,H*0.24, -L*0.28,H*0.36);
-  ctx.bezierCurveTo(L*0.02,H*0.58, L*0.34,H*0.5, L*0.5,0);           // belly
+  ctx.moveTo(L*0.52, H*0.04);                                       // pointed nose, mouth low
+  ctx.bezierCurveTo(L*0.42,-H*0.3, L*0.24,-H*0.52, L*0.02,-H*0.56); // arched back
+  ctx.bezierCurveTo(-L*0.2,-H*0.52, -L*0.36,-H*0.3, -L*0.44,-H*0.1);
+  ctx.bezierCurveTo(-L*0.46,-H*0.03, -L*0.46,H*0.03, -L*0.44,H*0.1); // narrow peduncle
+  ctx.bezierCurveTo(-L*0.34,H*0.34, -L*0.12,H*0.54, L*0.1,H*0.54);   // deep belly
+  ctx.bezierCurveTo(L*0.32,H*0.5, L*0.46,H*0.3, L*0.52,H*0.04);
   ctx.closePath();
 }
 
@@ -25,14 +26,13 @@ function tailPath(ctx, sp, L, H, wag){
       ctx.quadraticCurveTo(x-L*0.2,H*0.34+sway, x,0);
       break;
     case 'fan': case 'veil': {
-      const r = sp.tail==='veil' ? 1.25 : 1.0;
-      ctx.moveTo(x,0);
-      for (let i=0;i<=6;i++){
-        const a = -1.15 + i*(2.3/6);
-        const px = x - Math.cos(a)*L*0.27*r, py = Math.sin(a)*H*0.7*r + sway*(1-Math.abs(a));
-        i===0 ? ctx.lineTo(px,py) : ctx.quadraticCurveTo(x-L*0.18, Math.sin(a-0.19)*H*0.8*r+sway, px, py);
-      }
-      ctx.lineTo(x,0);
+      const r = sp.tail==='veil' ? 1.25 : 0.95;
+      // two rounded lobes with a centre notch — a carp tail, not a trapezoid
+      ctx.moveTo(x,-H*0.08);
+      ctx.bezierCurveTo(x-L*0.14*r,-H*0.5*r+sway, x-L*0.3*r,-H*0.78*r+sway, x-L*0.34*r,-H*0.62*r+sway);
+      ctx.bezierCurveTo(x-L*0.3*r,-H*0.34*r+sway*0.7, x-L*0.2*r,-H*0.14*r, x-L*0.16*r,sway*0.4);
+      ctx.bezierCurveTo(x-L*0.2*r,H*0.14*r, x-L*0.3*r,H*0.34*r+sway*0.7, x-L*0.34*r,H*0.62*r+sway);
+      ctx.bezierCurveTo(x-L*0.3*r,H*0.78*r+sway, x-L*0.14*r,H*0.5*r+sway, x,H*0.08);
       break;
     }
     case 'ribbon':
@@ -69,7 +69,7 @@ function finShape(ctx, x, y, len, wid, angle, color, alpha){
 
 // paintFish(ctx, species, x, y, length, angle, opts{flip,wag,alpha,silhouette,glow})
 export function paintFish(ctx, sp, x, y, L, angle=0, opts={}){
-  const H = L*sp.body*1.18;
+  const H = L*sp.body*1.02; // carp-slim, never balloon
   const wag = opts.wag ?? 0;
   ctx.save();
   ctx.translate(x,y); ctx.rotate(angle);
@@ -105,22 +105,23 @@ export function paintFish(ctx, sp, x, y, L, angle=0, opts={}){
   bodyPath(ctx, L, H);
   const bg = ctx.createLinearGradient(0,-H*0.6,0,H*0.6);
   if (sil){ bg.addColorStop(0,'#0d3542'); bg.addColorStop(1,'#07222c'); }
-  else { bg.addColorStop(0,cMid); bg.addColorStop(0.42,cTop); bg.addColorStop(0.78,cBelly); bg.addColorStop(1,cBelly); }
+  else { bg.addColorStop(0,cMid); bg.addColorStop(0.3,cTop); bg.addColorStop(0.55,cTop); bg.addColorStop(0.78,cBelly); bg.addColorStop(1,cMid); }
   ctx.fillStyle=bg; ctx.fill();
+  if (!sil){ ctx.strokeStyle='rgba(110,55,5,0.5)'; ctx.lineWidth=Math.max(1.4,L*0.005); ctx.stroke(); }
 
   if (!sil){
     ctx.save(); bodyPath(ctx,L,H); ctx.clip();
-    // scale rows — overlapping arcs catching the light
-    const sr = Math.max(6, L*0.033);
-    ctx.lineWidth = Math.max(1, L*0.004);
-    for (let row=0; row<8; row++){
-      const yy = -H*0.44 + row*(H*0.125);
-      for (let col=0; col<15; col++){
-        const xx = -L*0.42 + col*(L*0.062) + (row%2)*sr*0.8;
-        ctx.strokeStyle = row<3 ? 'rgba(90,40,0,0.28)' : 'rgba(255,255,255,0.4)';
-        ctx.beginPath(); ctx.arc(xx, yy, sr, 0.15*Math.PI, 0.9*Math.PI); ctx.stroke();
-        if ((row+col)%5===0){ ctx.fillStyle='rgba(255,255,255,0.35)';
-          ctx.beginPath(); ctx.arc(xx-sr*0.3, yy+sr*0.35, sr*0.16, 0, 6.283); ctx.fill(); }
+    // dense scale rows — small overlapping arcs, dark rim + lit lip per scale
+    const sr = Math.max(5, L*0.024);
+    ctx.lineWidth = Math.max(1, L*0.0035);
+    for (let row=0; row<11; row++){
+      const yy = -H*0.48 + row*(H*0.096);
+      for (let col=0; col<21; col++){
+        const xx = -L*0.44 + col*(L*0.045) + (row%2)*sr*0.85;
+        ctx.strokeStyle = row<7 ? 'rgba(140,65,0,0.45)' : 'rgba(255,255,255,0.5)';
+        ctx.beginPath(); ctx.arc(xx, yy, sr, 0.1*Math.PI, 0.92*Math.PI); ctx.stroke();
+        if ((row+col)%4===0){ ctx.fillStyle='rgba(255,252,225,0.5)';
+          ctx.beginPath(); ctx.arc(xx-sr*0.28, yy+sr*0.4, sr*0.17, 0, 6.283); ctx.fill(); }
       }
     }
     // species pattern
@@ -145,7 +146,7 @@ export function paintFish(ctx, sp, x, y, L, angle=0, opts={}){
       ctx.globalAlpha=1;
     } else if (sp.pattern==='sunscale' || sp.pattern==='aurel'){
       const sg=ctx.createRadialGradient(L*0.1,-H*0.2,4,L*0.05,0,L*0.6);
-      sg.addColorStop(0,'rgba(255,255,220,0.75)'); sg.addColorStop(0.5,'rgba(255,170,40,0.25)'); sg.addColorStop(1,'rgba(255,120,20,0)');
+      sg.addColorStop(0,'rgba(255,240,190,0.4)'); sg.addColorStop(0.5,'rgba(255,150,30,0.32)'); sg.addColorStop(1,'rgba(230,90,10,0.18)');
       ctx.fillStyle=sg; ctx.fillRect(-L*0.5,-H*0.6,L,H*1.2);
       ctx.strokeStyle='rgba(160,60,0,0.34)'; ctx.lineWidth=Math.max(1.4,L*0.006);
       for (let i=0;i<5;i++){ ctx.beginPath(); ctx.arc(L*0.34-i*L*0.15,0,H*0.52,Math.PI*0.62,Math.PI*1.38); ctx.stroke(); }
@@ -212,7 +213,7 @@ export function paintFish(ctx, sp, x, y, L, angle=0, opts={}){
 
   // eye — big, glossy, alive
   if (!sil){
-    const ex=L*0.36, ey=-H*0.16, er=Math.max(3.5,L*0.029);
+    const ex=L*0.37, ey=-H*0.15, er=Math.max(3,L*0.021);
     ctx.fillStyle='#fff8e8'; ctx.beginPath(); ctx.arc(ex,ey,er*1.25,0,6.283); ctx.fill();
     const eg=ctx.createRadialGradient(ex-er*0.3,ey-er*0.3,1,ex,ey,er);
     eg.addColorStop(0,'#5a3a10'); eg.addColorStop(0.6,'#241505'); eg.addColorStop(1,'#000');
@@ -225,6 +226,6 @@ export function paintFish(ctx, sp, x, y, L, angle=0, opts={}){
   }
   ctx.restore();
   // mouth world position (hook point), honouring flip
-  const mx = opts.flip ? -L*0.5 : L*0.5;
+  const mx = opts.flip ? -L*0.52 : L*0.52;
   return { mouthX: x + Math.cos(angle)*mx, mouthY: y + Math.sin(angle)*mx };
 }

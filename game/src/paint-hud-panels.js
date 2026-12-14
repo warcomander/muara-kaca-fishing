@@ -28,25 +28,28 @@ export { text as hudText };
 
 // Top-left: the counter the cover must prove. Top-right: day/clock/spot/coins.
 export function paintTopHud(ctx, s){
-  panel(ctx,18,16,318,92);
-  text(ctx,'MUARA KACA',38,44,15,800,'#ffd98a');
-  text(ctx,`${s.kgToday.toFixed(1)} KG TODAY`,316,44,15,800,'#aef0d8','right');
-  text(ctx,`${s.caughtToday} CAUGHT`,36,88,42,900,'#ffffff');
-  panel(ctx,946,16,316,92);
-  text(ctx,`DAY ${s.day}   ${clockLabel(s.hour)}`,1242,46,24,900,'#ffffff','right');
-  text(ctx,`${s.spotName.toUpperCase()} · ${DEPTHS[s.depth].toUpperCase()}`,1242,72,15,800,'#aef4ff','right');
-  text(ctx,`◉ ${s.coins} COINS`,1242,96,16,800,'#ffd98a','right');
+  // small corner pills like the reference; the water stays the picture
+  panel(ctx,16,16,252,58,29,0.55);
+  ctx.save(); ctx.fillStyle='#ffd98a';
+  ctx.beginPath(); ctx.ellipse(52,45,17,9,0,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(38,45); ctx.lineTo(26,35); ctx.lineTo(26,55); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#17303a'; ctx.beginPath(); ctx.arc(60,42,2.4,0,6.283); ctx.fill(); ctx.restore();
+  text(ctx,`${s.caughtToday} CAUGHT`,82,56,30,900,'#ffffff');
+  text(ctx,`MUARA KACA · ${s.kgToday.toFixed(1)} KG`,42,92,13,800,'rgba(255,240,210,0.92)');
+  panel(ctx,986,16,278,58,29,0.55);
+  text(ctx,`☀ DAY ${s.day}   ${clockLabel(s.hour)}`,1240,56,26,900,'#ffffff','right');
+  text(ctx,`${s.spotName.toUpperCase()} · ${DEPTHS[s.depth].toUpperCase()} · ◉ ${s.coins}`,1240,92,13,800,'rgba(220,250,240,0.92)','right');
 }
 
 // Bottom-left mini log + today's value (cover evidence).
 export function paintCatchLog(ctx, s){
   const rows = s.log.slice(-3).reverse();
-  panel(ctx,18,588,372,116,16,0.58);
-  text(ctx,`TODAY'S WORTH  ${s.worthTotal} COINS`,36,616,17,900,'#ffd98a');
-  if (!rows.length) text(ctx,'No catch yet — read the current, then cast.',36,646,15,600,'#cfeee4');
+  panel(ctx,18,596,348,108,16,0.52);
+  text(ctx,`TODAY'S WORTH  ${s.worthTotal} COINS`,34,622,16,900,'#ffd98a');
+  if (!rows.length) text(ctx,'No catch yet — read the current, then cast.',34,650,14.5,600,'#cfeee4');
   rows.forEach((c,i)=>{
-    text(ctx,`${c.name} · ${c.kg.toFixed(1)} kg`,36,644+i*24,15.5,700,'#f4fff8');
-    text(ctx,`+${c.price}`,372,644+i*24,15.5,900,'#8affc9','right');
+    text(ctx,`${c.name} · ${c.kg.toFixed(1)} kg`,34,648+i*22,14.5,700,'#f4fff8');
+    text(ctx,`+${c.price}`,348,648+i*22,14.5,900,'#8affc9','right');
   });
 }
 
