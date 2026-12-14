@@ -1,0 +1,10 @@
+{
+  "description": "Muara Kaca \u2014 Secrets Beneath the Current. A painterly mangrove-estuary fishing game with a living current system. A make.fun fishing game entry.",
+  "name": "muara-kaca-fishing",
+  "private": true,
+  "scripts": {
+    "serve": "node serve.ts",
+    "test": "node tests/wintest.mjs"
+  },
+  "type": "module"
+}
